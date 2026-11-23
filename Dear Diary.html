@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Dear Diary</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1ea;--ink:#222;--card:#fff;--line:#ddd;--acc:#a62d73;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1a1f;--ink:#eee;--card:#2a262d;--line:#444}}
+:root[data-theme=dark]{--bg:#1d1a1f;--ink:#eee;--card:#2a262d;--line:#444}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+.view{display:none;height:100%;flex-direction:column}.view.on{display:flex}
+#login{align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
+#login h1{font-size:2.4rem;margin:0}.btn{background:var(--acc);color:#fff;padding:12px 24px;border-radius:30px;font-weight:600}
+#msg{color:#c33;max-width:380px;min-height:1.2em}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 20px}
+header h1{margin:0;font-size:1.6rem}
+#av{width:42px;height:42px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;position:relative;overflow:hidden}
+#av img{width:100%;height:100%;object-fit:cover}
+#tip{position:fixed;top:64px;right:16px;background:#222;color:#fff;padding:8px 12px;border-radius:8px;font-size:.85rem;display:none;z-index:9;max-width:80vw}
+#list{flex:1;overflow:auto;padding:0 20px 90px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:14px}
+.row .t{flex:1;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fab{position:fixed;right:22px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--acc);color:#fff;font-size:2rem;box-shadow:0 3px 10px #0004;display:flex;align-items:center;justify-content:center}
+#tools{display:flex;gap:10px;padding:0 20px 12px}
+#tools button{background:#ffffff26;border:2px solid #8884;border-radius:20px;padding:6px 14px;font-size:.9rem}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:99;max-width:85vw;text-align:center}
+#empty{text-align:center;opacity:.6;margin-top:40px}
+#home{transition:background .2s}
+#date{font-weight:700;font-size:1.05rem;opacity:.85}
+header h1{font-size:2rem;font-weight:900;letter-spacing:1px;text-align:center}
+.plus{position:relative;padding:0}
+.plus::before,.plus::after{content:"";position:absolute;left:50%;top:50%;background:currentColor;border-radius:2px;transform:translate(-50%,-50%)}
+.plus::before{width:44%;height:3px}.plus::after{width:3px;height:44%}
+.fab.plus{position:fixed;background:var(--acc);color:#fff}
+.foot{align-items:center}.sz{display:flex;gap:10px}.foot .sz .ic{width:48px;height:48px;font-size:1rem;font-weight:700}
+.row .del.sure{background:#c0392b;color:#fff;border-radius:8px;padding:6px 10px}
+/* editor */
+#ed{background:#a62d73;color:#fff;transition:background .2s}
+.bar{display:flex;align-items:center;gap:8px;padding:14px 16px;z-index:2}
+.bar .ic{width:42px;height:42px;border-radius:50%;background:#ffffff26;color:inherit;font-size:1.1rem}
+#lab{font-size:.95rem;opacity:.85;max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#topic{flex:1;min-width:0;background:none;border:0;border-bottom:2px solid #ffffff80;color:inherit;font:inherit;font-size:1.1rem;text-align:center;padding:6px;outline:0}
+#topic::placeholder,#body:empty:before{color:inherit;opacity:.5}
+#sc{flex:1;overflow-y:auto;padding:0 8vw;scroll-behavior:smooth}
+#body{min-height:100%;padding:38vh 0 55vh;outline:0;font-size:1.9rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;text-align:center}
+#body:empty:before{content:"Type here…"}
+#imgs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-bottom:8px}
+#imgs img{max-width:45%;border-radius:10px}
+.foot{display:flex;justify-content:space-between;padding:14px 18px;z-index:2}
+.foot .ic{width:56px;height:56px;border-radius:50%;background:#ffffff33;color:inherit;font-size:1.6rem}
+#emo{display:none;overflow-x:auto;white-space:nowrap;padding:6px 14px;background:#00000030}#emo.on{display:block}
+#emo button{font-size:1.7rem;padding:4px 6px}
+</style></head><body>
+<section id="home" class="view on">
+<header><span id="date"></span><h1>DEAR DIARY</h1><span></span></header>
+<div id="list"></div><div id="toast"></div><button class="fab plus" id="add" aria-label="New note"></button></section>
+
+<section id="ed" class="view">
+<div class="bar"><button class="ic" id="back" aria-label="Back">←</button><span id="lab"></span>
+<input id="topic" placeholder="Topic name" maxlength="60">
+<button class="ic" id="bEmo" aria-label="Emojis">😊</button><button class="ic" id="bFont" aria-label="Font">Aa</button>
+<button class="ic" id="bCol" aria-label="Background">🎨</button><button class="ic" id="bTxt" aria-label="Text colour">A</button></div>
+<div id="emo"></div>
+<div id="sc"><div id="body" contenteditable="plaintext-only"></div><div id="imgs"></div></div>
+<div class="foot"><button class="ic plus" id="bImg" aria-label="Add image"></button><div class="sz"><button class="ic" id="sm" aria-label="Smaller text">A−</button><button class="ic" id="lg" aria-label="Larger text">A+</button></div><button class="ic" id="save" aria-label="Save">➤</button></div>
+<input type="file" id="file" accept="image/*" hidden></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const BG=["#a62d73","#c0392b","#27ae60","#2471a3","#7d3c98","#d35400","#1c2833","#117a65","#b7950b","#566573"];
+const FONTS=["system-ui,Arial,sans-serif","Georgia,serif","'Courier New',monospace","'Comic Sans MS',cursive","'Brush Script MT',cursive","Impact,sans-serif","'Trebuchet MS',sans-serif"];
+const TXT=["#ffffff","#111111","#ffe066","#b9f6ca","#ffd1dc","#bbdefb"];
+const EMO="😀 😂 😍 🥰 😎 🤔 😢 😡 🥳 😴 🙏 👍 ❤️ 🔥 ✨ 🌸 🌞 🌙 ☕ 🍕 🎉 📚 ✍️ 🎶 🌈".split(" ");
+let col=null,uid=null,me=null,notes=[],cur=null,st={bg:0,font:0,txt:0,size:30,imgs:[]},unsub=null;
+const show=v=>{document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===v))};
+const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear()};
+$("date").textContent=today();
+
+let data={};try{data=JSON.parse(localStorage.getItem("dd_notes")||"{}")}catch(e){}
+function persist(){try{localStorage.setItem("dd_notes",JSON.stringify(data))}catch(e){say("Storage is full. Remove some images and save again.")}}
+function emit(){notes=Object.entries(data).map(([id,v])=>({id,...v})).sort((a,b)=>(b.updated||0)-(a.updated||0));render()}
+col={doc:id=>({set:async d=>{data[id]=d;persist();emit()},delete:async()=>{delete data[id];persist();emit()}})};
+
+emit();
+let tT;function say(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(tT);tT=setTimeout(()=>t.style.display="none",4000)}
+function saveDraft(){if(!$("ed").classList.contains("on"))return;try{localStorage.setItem("dd_draft",JSON.stringify({id:cur?.id||null,title:$("topic").value,body:$("body").textContent,bg:st.bg,font:st.font,txt:st.txt,size:st.size,imgs:st.imgs}))}catch(e){}}
+function clearDraft(){try{localStorage.removeItem("dd_draft")}catch(e){}}
+$("ed").addEventListener("input",saveDraft);$("ed").addEventListener("click",()=>setTimeout(saveDraft,0));
+
+function render(){
+  const l=$("list"),h=$("home"),last=notes[0];l.innerHTML="";
+  if(last){h.style.background=BG[last.bg??0];h.style.color=TXT[last.txt??0];h.style.setProperty("--card","#ffffff26");h.style.setProperty("--line","#ffffff55")}
+  else{h.style.background=h.style.color="";h.style.removeProperty("--card");h.style.removeProperty("--line")}
+  if(!notes.length){l.innerHTML='<div id="empty">No notes yet. Tap + to write your first one.</div>';return}
+  notes.forEach((n,i)=>{
+    const r=document.createElement("div");r.className="row";
+    const t=document.createElement("div");t.className="t";t.textContent=(i+1)+". "+(n.title||"Untitled");t.onclick=()=>openEd(n);
+    const p=document.createElement("button");p.textContent="✏️";p.title="Edit";p.onclick=()=>openEd(n);
+    const d=document.createElement("button");d.className="del";d.textContent="🗑️";d.title="Delete";
+    d.onclick=async()=>{
+      if(!d.classList.contains("sure")){d.classList.add("sure");d.textContent="Delete?";setTimeout(()=>{d.classList.remove("sure");d.textContent="🗑️"},3000);return}
+      try{await col.doc(n.id).delete()}catch(e){d.textContent="Failed"}
+    };
+    r.append(t,p,d);l.append(r);
+  });
+}
+function paint(){
+  $("ed").style.background=BG[st.bg];$("ed").style.color=TXT[st.txt];
+  $("body").style.fontFamily=$("topic").style.fontFamily=FONTS[st.font];$("body").style.fontSize=st.size+"px";
+}
+function imgs(){const w=$("imgs");w.innerHTML="";st.imgs.forEach((s,i)=>{const im=new Image();im.src=s;im.title="Tap to remove";im.onclick=()=>{st.imgs.splice(i,1);imgs()};w.append(im)})}
+function openEd(n){
+  cur=n||null;st={bg:n?.bg??0,font:n?.font??0,txt:n?.txt??0,size:n?.size??30,imgs:[...(n?.imgs||[])]};
+  $("topic").value=n?.title||"";$("lab").textContent=n?.title||"";$("body").textContent=n?.body||"";
+  $("emo").classList.remove("on");paint();imgs();show("ed");
+  setTimeout(()=>(n?$("body"):$("topic")).focus(),50);
+}
+$("add").onclick=()=>openEd(null);
+$("back").onclick=()=>{clearDraft();show("home")};
+$("topic").oninput=e=>$("lab").textContent=e.target.value;
+// whole-screen background / font / colour change: one tap, no dialog
+$("bCol").onclick=()=>{st.bg=(st.bg+1)%BG.length;paint()};
+$("bFont").onclick=()=>{st.font=(st.font+1)%FONTS.length;paint()};
+$("bTxt").onclick=()=>{st.txt=(st.txt+1)%TXT.length;paint()};
+$("sm").onclick=()=>{st.size=Math.max(14,st.size-4);paint();keepMid()};$("lg").onclick=()=>{st.size=Math.min(90,st.size+4);paint();keepMid()};
+$("emo").innerHTML=EMO.map(e=>`<button>${e}</button>`).join("");
+$("bEmo").onclick=()=>$("emo").classList.toggle("on");
+$("emo").onclick=e=>{if(e.target.tagName!=="BUTTON")return;$("body").focus();document.execCommand("insertText",false,e.target.textContent);keepMid()};
+// keep the line you are writing in the middle of the screen
+function keepMid(){
+  const s=getSelection();if(!s.rangeCount)return;
+  const r=s.getRangeAt(0).cloneRange();r.collapse(false);
+  let b=r.getClientRects()[0];
+  if(!b){const sp=document.createElement("span");sp.textContent="\u200b";r.insertNode(sp);b=sp.getBoundingClientRect();sp.remove();$("body").normalize()}
+  const sc=$("sc"),box=sc.getBoundingClientRect();
+  sc.scrollTop+=b.top-(box.top+box.height/2);
+}
+$("body").addEventListener("input",keepMid);
+$("body").addEventListener("keyup",keepMid);
+// images / gifs, compressed to fit
+$("bImg").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(st.imgs.length>=3)return say("Up to 3 images per note.");
+  const rd=new FileReader();
+  rd.onload=()=>{
+    if(f.type==="image/gif"){if(rd.result.length>150000)return say("GIF too large (max ~100 KB).");st.imgs.push(rd.result);imgs();return}
+    const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      st.imgs.push(c.toDataURL("image/jpeg",.6));imgs()};im.src=rd.result};
+  rd.readAsDataURL(f);
+};
+$("save").onclick=async()=>{
+  const data={title:$("topic").value.trim(),body:$("body").textContent,bg:st.bg,font:st.font,txt:st.txt,size:st.size,imgs:st.imgs,updated:Date.now()};
+  if(!data.title&&!data.body&&!data.imgs.length){clearDraft();return show("home")}
+  try{
+    const id=cur?.id||"n"+Date.now().toString(36);
+    await col.doc(id).set(data);clearDraft();show("home");
+  }catch(e){say("Could not save: "+(e.message||e))}
+};
+
+// reopen where you left off
+try{const dr=JSON.parse(localStorage.getItem("dd_draft")||"null");
+  if(dr&&(dr.title||dr.body||(dr.imgs||[]).length)){openEd(dr.id?{...(notes.find(n=>n.id===dr.id)||{}),...dr}:dr);
+    setTimeout(()=>{const b=$("body");b.focus();const r=document.createRange();r.selectNodeContents(b);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r);keepMid()},150)}}catch(e){}
+</script></body></html>
